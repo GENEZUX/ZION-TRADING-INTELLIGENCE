@@ -23,7 +23,7 @@ def guardar_en_db(instrument_id, asset_class, open_p, high_p, low_p, close_p, vo
         conn.execute("INSERT OR IGNORE INTO runs (run_id, kind, started_at_utc, code_version, params_json, status) VALUES (?,?,?,?,?,?)",
                      (run_id, "ingest", now, "godzilla_v2", "{}", "ok"))
         
-        payload = json.dumps({"precio": close_p, "source": source_id}).encode('utf-8')
+        payload = json.dumps({"open": float(open_p), "high": float(high_p), "low": float(low_p), "close": float(close_p), "volume": float(volume), "instrument": instrument_id, "asset_class": asset_class, "event_time": event_time, "source": source_id}).encode('utf-8')
         cur = conn.execute("""INSERT INTO raw_records 
             (source_id, run_id, raw_payload, raw_payload_hash, ingested_at_utc)
             VALUES (?, ?, ?, ?, ?)""",
