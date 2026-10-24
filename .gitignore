@@ -33,3 +33,6 @@ data/pump_radar.html
 
 # --- memoria del agente ---
 .workbuddy-ai/
+data/zion.db.bak.*
+audit_*.json
+_patch.py
