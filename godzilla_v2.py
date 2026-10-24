@@ -27,7 +27,7 @@ def guardar_en_db(instrument_id, asset_class, open_p, high_p, low_p, close_p, vo
         cur = conn.execute("""INSERT INTO raw_records 
             (source_id, run_id, raw_payload, raw_payload_hash, ingested_at_utc)
             VALUES (?, ?, ?, ?, ?)""",
-            (source_id, run_id, payload, str(hash(str(close_p) + str(event_time))), now))
+            (source_id, run_id, payload, str(hash(payload)), now))
         raw_id = cur.lastrowid
         
         conn.execute("""INSERT OR IGNORE INTO normalized_records 
