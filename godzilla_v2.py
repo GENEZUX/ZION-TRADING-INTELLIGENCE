@@ -30,7 +30,7 @@ def guardar_en_db(instrument_id, asset_class, open_p, high_p, low_p, close_p, vo
             (source_id, run_id, payload, str(hash(str(close_p) + str(event_time))), now))
         raw_id = cur.lastrowid
         
-        conn.execute("""INSERT INTO normalized_records 
+        conn.execute("""INSERT OR IGNORE INTO normalized_records 
             (raw_id, source_id, instrument_id, asset_class, event_time_utc, interval, open, high, low, close, volume, quality_status, ingested_at_utc)
             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
             (raw_id, source_id, instrument_id, asset_class, event_time, "1d", 
