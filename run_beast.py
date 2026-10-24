@@ -40,6 +40,7 @@ if __name__ == "__main__":
 
             # 1. Ingesta Global (Kraken, Yahoo, HKMA)
             ejecutar_script("Godzilla Global", "godzilla_feed.py")
+            ejecutar_script("Binance", "src/ingest/binance_public.py")
 
             # 2. Normalizar huerfanos (Kraken OHLCV -> normalized_records)
             ejecutar_script("Normalizador", "normalize_orphans.py", extra_args=["--apply"])
