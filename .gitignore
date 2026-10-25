@@ -36,3 +36,5 @@ data/pump_radar.html
 data/zion.db.bak.*
 audit_*.json
 _patch.py
+*.backup.*
+*.backup.pre_truthgate.*
