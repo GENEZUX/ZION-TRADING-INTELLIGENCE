@@ -6,7 +6,16 @@ from pathlib import Path
 from src.api.routers import cartera, mercado, riesgo, analisis
 
 app = FastAPI(title="ZION Trading Intelligence API")
-app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=[
+        "http://127.0.0.1:5500",
+        "http://localhost:5500",
+        "https://zpromax-zion.grittykid14.chatgpt.site",
+    ],
+    allow_methods=["GET"],
+    allow_headers=["*"],
+)
 
 app.include_router(cartera.router)
 app.include_router(mercado.router)
@@ -25,7 +34,13 @@ def get_db_connection():
 
 @app.get("/api/status")
 def get_status():
-    return {"sistema": "ZION Trading Intelligence", "base_de_datos": "conectada" if DB_PATH.exists() else "no encontrada", "modo": "REAL (sin simulacion)"}
+    return {
+        "sistema": "ZION Trading Intelligence",
+        "base_de_datos": "conectada" if DB_PATH.exists() else "no encontrada",
+        "modo": "SOLO_LECTURA",
+        "ejecucion_ordenes": False,
+        "capacidad_operativa": "NO_IMPLEMENTADA",
+    }
 
 @app.get("/api/metricas")
 def get_metricas():
@@ -36,6 +51,7 @@ def get_metricas():
         total_velas = conn.execute("SELECT COUNT(*) FROM normalized_records").fetchone()[0]
         total_runs = conn.execute("SELECT COUNT(*) FROM runs").fetchone()[0]
         total_cuarentena = conn.execute("SELECT COUNT(*) FROM quarantine").fetchone()[0]
-        return {"total_velas": total_velas, "total_runs": total_runs, "total_cuarentena": total_cuarentena}
+        huerfanos = conn.execute("SELECT COUNT(*) FROM raw_records r LEFT JOIN normalized_records n ON n.raw_id = r.raw_id WHERE n.raw_id IS NULL").fetchone()[0]
+        return {"total_velas": total_velas, "total_runs": total_runs, "total_cuarentena": total_cuarentena, "huerfanos": huerfanos}
     finally:
         conn.close()

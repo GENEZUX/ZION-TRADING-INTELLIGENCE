@@ -3,7 +3,7 @@ import sqlite3
 from pathlib import Path
 
 try:
-    from src.analyze.voltex import ejecutar_bucle_voltex
+    from src.analisis.voltex import ejecutar_bucle_voltex
 except ImportError:
     ejecutar_bucle_voltex = None
 
@@ -29,4 +29,5 @@ def get_mercado():
 def get_voltex(instrument_id: str):
     if not ejecutar_bucle_voltex:
         return {"error": "Motor Voltex no encontrado"}
-    return ejecutar_bucle_voltex(instrument_id)
+    normalizado = instrument_id.replace("-", "/") if "/" not in instrument_id else instrument_id
+    return ejecutar_bucle_voltex(normalizado)

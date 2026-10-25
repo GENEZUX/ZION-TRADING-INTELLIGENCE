@@ -36,7 +36,17 @@ def test_cartera_200_o_404():
 def test_analisis_200():
     r = client.get("/api/analisis")
     assert r.status_code == 200
-    assert r.json()["status"] == "success"
+
+    data = r.json()
+    assert data["status"] in ("success", "stale")
+    assert data["fuente"]
+    assert data["event_time_utc"]
+    assert data["edad_datos_segundos"] >= 0
+    assert data["precio"] > 0
+
+    if data["status"] == "stale":
+        assert data["datos_frescos"] is False
+        assert data["senal"] == "NO_DISPONIBLE"
 
 
 def test_mercado_200():
