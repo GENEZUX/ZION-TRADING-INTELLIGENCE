@@ -8,6 +8,60 @@ DB_PATH = Path("data/zion.db")
 OUTPUT_PATH = Path("web_publica/index.html")
 OUTPUT_PATH.parent.mkdir(exist_ok=True)
 
+def ultima_ingesta_etf():
+    """Timestamp de la última ingesta de ETF.
+    Prueba primero data/zion.db y, si no tiene la tabla, cae a zion.db (raíz).
+    """
+    candidatos = [str(DB_PATH), "zion.db"]
+    for db_path in candidatos:
+        try:
+            conn = sqlite3.connect(f"file:{db_path}?mode=ro", uri=True)
+            try:
+                row = conn.execute("SELECT MAX(ingested_at) FROM etf_flows").fetchone()
+                if row and row[0]:
+                    return row[0]
+            finally:
+                conn.close()
+        except Exception:
+            # Si la tabla no existe en esta DB, probamos la siguiente
+            continue
+    print("[WARN] ultima_ingesta_etf: no se encontró etf_flows en ninguna DB")
+    return None
+
+
+def ultima_corrida_funding():
+    """Devuelve (corrida_ts_utc, snapshot_ts_utc) desde el JSON de log."""
+    try:
+        import json as _json
+        log_path = Path("data/last_funding_run.json")
+        if not log_path.exists():
+            return (None, None)
+        data = _json.loads(log_path.read_text(encoding="utf-8"))
+        return (data.get("corrida_ts_utc"), data.get("snapshot_ts_utc"))
+    except Exception as e:
+        print(f"[WARN] ultima_corrida_funding: {e}")
+        return (None, None)
+    except Exception as e:
+        print(f"[WARN] ultima_corrida_funding: {e}")
+        return None
+
+
+def edad_snapshot_horas(snapshot_ts):
+    """Devuelve la edad del snapshot en horas, o None si no se puede calcular."""
+    if not snapshot_ts:
+        return None
+    from datetime import datetime as _dt
+    txt = str(snapshot_ts).split(" ")[0].strip()
+    for fmt in ("%Y-%m-%d", "%Y-%m-%dT%H:%M:%S", "%Y-%m-%dT%H:%M:%SZ"):
+        try:
+            snap_dt = _dt.strptime(txt, fmt)
+            ahora = _dt.utcnow()
+            return (ahora - snap_dt).total_seconds() / 3600.0
+        except ValueError:
+            continue
+    return None
+
+
 def calcular_riesgo():
     conn = sqlite3.connect(f"file:{DB_PATH}?mode=ro", uri=True)
     try:
@@ -20,7 +74,12 @@ def calcular_riesgo():
         
         metricas = {}
         retornos_por_activo = {}
+        # ⚠️ PARCHE: excluir 'synthetic' con <100 datos
+        MIN_DATOS_SYNTHETIC = 100
         for key, precios in precios_historicos.items():
+            if "synthetic" in key and len(precios) < MIN_DATOS_SYNTHETIC:
+                print(f"[SKIP] {key}: solo {len(precios)} datos (<{MIN_DATOS_SYNTHETIC}). Excluida del motor de riesgo.")
+                continue
             retornos = [(precios[i] - precios[i-1]) / precios[i-1] for i in range(1, len(precios)) if precios[i-1] != 0]
             if not retornos: continue
             retornos_por_activo[key] = retornos
@@ -31,7 +90,8 @@ def calcular_riesgo():
             metricas[key] = {"volatilidad": round(volatilidad * 100, 4), "var_95": round(var_95 * 100, 4), "datos": len(precios)}
 
         correlaciones = {}
-        activos = list(retornos_por_activo.keys())
+        # ⚠️ FIX: excluir 'synthetic' de correlaciones SIEMPRE
+        activos = [a for a in retornos_por_activo.keys() if "synthetic" not in a]
         for i in range(len(activos)):
             for j in range(i+1, len(activos)):
                 a, b = activos[i], activos[j]
@@ -124,6 +184,29 @@ def generar_html():
     senales_funding, captured_funding = cargar_senales_funding()
 
     fecha = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    ultima_etf = ultima_ingesta_etf()
+    _fund_corrida, _fund_snapshot = ultima_corrida_funding()
+    # Etiquetamos UTC explícitamente
+    ultima_fund = f"{_fund_corrida} (snapshot: {_fund_snapshot or 'N/A'})" if _fund_corrida else None
+    ultima_etf_utc = f"{ultima_etf} UTC" if ultima_etf else "N/A"
+    _edad_h = edad_snapshot_horas(_fund_snapshot)
+    if _edad_h is None:
+        _banner_frescura = ""
+    elif _edad_h > 24:
+        _banner_frescura = (
+            '<div style="background:#8b0000;color:#fff;padding:12px 16px;'
+            'border-radius:6px;margin:12px 0;font-weight:bold;">'
+            'ALERTA: SNAPSHOT DE FUNDING OBSOLETO: tiene {:.1f} horas '
+            '(mas de 24h). Las senales de squeeze/euforia/arbitraje '
+            'pueden no ser ejecutables hoy.</div>'
+        ).format(_edad_h)
+    else:
+        _banner_frescura = (
+            '<div style="background:#1e4d1e;color:#d4ffd4;padding:8px 12px;'
+            'border-radius:6px;margin:12px 0;font-size:0.9em;">'
+            'Snapshot de funding fresco: {:.1f}h de antiguedad.</div>'
+        ).format(_edad_h)
+
     
     html = f"""<!DOCTYPE html>
 <html lang="es">
@@ -151,9 +234,14 @@ def generar_html():
     </style>
 </head>
 <body>
+        {_banner_frescura}
     <div class="container">
         <h1>ZION Trading Intelligence</h1>
         <p>Reporte generado el {fecha}</p>
+        <p style="font-size:0.85em;color:#888;">
+          Última ingesta ETF: <b>{ultima_etf_utc}</b> &nbsp;|&nbsp;
+          Última corrida funding: <b>{ultima_fund or 'N/A'}</b>
+        </p>
         
         <div class="grid">
             <div class="card"><h3>Velas</h3><div class="num">{velas}</div></div>
