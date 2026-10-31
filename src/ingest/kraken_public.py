@@ -10,6 +10,9 @@ from datetime import datetime, timezone
 from pathlib import Path
 from src.store.init import DB_PATH, init_db
 
+import sys
+sys.stdout.reconfigure(encoding='utf-8', errors='replace')
+
 def fetch_kraken_btc():
     print("Conectando a Kraken (API publica)...")
     # Endpoint publico para obtener las ultimas velas de 1 minuto
@@ -72,7 +75,7 @@ def save_to_db(candles):
         
     conn.commit()
     conn.close()
-    print(f"✅ Se guardaron {inserted} velas reales de BTC/USD en la base de datos.")
+    print(f"[OK] Se guardaron {inserted} velas reales de BTC/USD en la base de datos.")
     print(f"   Run ID: {run_id}")
 
 if __name__ == "__main__":
@@ -80,4 +83,4 @@ if __name__ == "__main__":
         candles = fetch_kraken_btc()
         save_to_db(candles)
     except Exception as e:
-        print(f"❌ Error: {e}")
+        print(f"[ERR] Error: {e}")
