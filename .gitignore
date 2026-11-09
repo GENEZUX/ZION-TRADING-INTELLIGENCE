@@ -38,3 +38,16 @@ audit_*.json
 _patch.py
 *.backup.*
 *.backup.pre_truthgate.*
+*.bak*
+*.tmp
+*.swp
+*.log
+*.pid
+backups_*/
+/*.csv
+_telegram_input.txt*
+_setup_telegram.py
+_kraken_balance.py
+auditar_cuenta_kraken.py
+test_kraken_conn.py
+instrucciones_BPPR.txt
