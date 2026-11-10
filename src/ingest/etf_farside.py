@@ -85,6 +85,9 @@ def parsear_tabla(html):
             valor_txt = celdas[idx].get_text(strip=True).replace(",", "").replace("$", "").strip()
             if valor_txt in ("", "-", "—", "N/A"):
                 continue
+            # Convert accounting parentheses: (95.1) -> -95.1
+            if valor_txt.startswith('(') and valor_txt.endswith(')'):
+                valor_txt = '-' + valor_txt[1:-1].strip()
             try:
                 inflow = float(valor_txt)
                 registros.append((ticker, fecha_iso, inflow))
