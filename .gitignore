@@ -51,3 +51,5 @@ _kraken_balance.py
 auditar_cuenta_kraken.py
 test_kraken_conn.py
 instrucciones_BPPR.txt
+*.backup_*
+farside_debug.html
