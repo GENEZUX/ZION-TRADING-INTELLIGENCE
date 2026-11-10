@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ZION · Dashboard de cartera</title>
+<script src="https://unpkg.com/@tailwindcss/browser@4"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body class="min-h-screen bg-slate-950 text-slate-100" style="font-family:'Inter',system-ui,sans-serif">
+  <main class="mx-auto max-w-6xl px-6 py-10">
+    <header class="flex flex-wrap items-end justify-between gap-4">
+      <div>
+        <p class="text-xs font-semibold uppercase tracking-widest text-emerald-400">ZION Risk Guardian</p>
+        <h1 class="mt-1 text-3xl font-extrabold text-white">Dashboard de cartera</h1>
+        <p class="mt-1 text-sm text-slate-400">Generado 08/11/2026 23:34 · Modo solo lectura</p>
+      </div>
+      <div class="flex flex-wrap gap-2 text-xs">
+        <span class="rounded-full border border-slate-700 bg-slate-900 px-3 py-1 text-slate-300">Precios: CoinGecko+yfinance</span>
+        <span class="rounded-full border border-emerald-700/40 bg-emerald-500/10 px-3 py-1 text-emerald-300">Sin ejecución de órdenes</span>
+      </div>
+    </header>
+
+    <section class="mt-8 grid grid-cols-2 gap-4 md:grid-cols-4">
+      <div class="rounded-2xl border border-slate-800 bg-slate-900/60 p-5">
+        <p class="text-xs text-slate-400">Capital total</p>
+        <p class="mt-1 text-2xl font-bold tabular-nums">$109,942.00</p></div>
+      <div class="rounded-2xl border border-slate-800 bg-slate-900/60 p-5">
+        <p class="text-xs text-slate-400">Invertido</p>
+        <p class="mt-1 text-2xl font-bold tabular-nums text-emerald-300">$84,942.00</p>
+        <p class="text-xs text-slate-500">22.7% del total</p></div>
+      <div class="rounded-2xl border border-slate-800 bg-slate-900/60 p-5">
+        <p class="text-xs text-slate-400">Efectivo</p>
+        <p class="mt-1 text-2xl font-bold tabular-nums text-sky-300">$25,000.00</p>
+        <p class="text-xs text-slate-500">22.7% del total</p></div>
+      <div class="rounded-2xl border border-slate-800 bg-slate-900/60 p-5">
+        <p class="text-xs text-slate-400">P&L latente</p>
+        <p class="mt-1 text-2xl font-bold tabular-nums text-rose-300">$-10,955.75</p></div>
+      <div class="rounded-2xl border border-slate-800 bg-slate-900/60 p-5">
+        <p class="text-xs text-slate-400">HHI</p>
+        <p class="mt-1 text-2xl font-bold tabular-nums">0.4811</p>
+        <p class="text-xs text-slate-500">máx 0.25</p></div>
+      <div class="rounded-2xl border border-slate-800 bg-slate-900/60 p-5">
+        <p class="text-xs text-slate-400">BTC (objetivo)</p>
+        <p class="mt-1 text-2xl font-bold tabular-nums">30.0%</p>
+        <p class="text-xs text-slate-500">máx 40%</p></div>
+      <div class="rounded-2xl border border-slate-800 bg-slate-900/60 p-5">
+        <p class="text-xs text-slate-400">Desviación total</p>
+        <p class="mt-1 text-2xl font-bold tabular-nums">72.8 pp</p></div>
+      <div class="rounded-2xl border border-slate-800 bg-slate-900/60 p-5">
+        <p class="text-xs text-slate-400">Estado</p>
+        <p class="mt-2 text-sm font-semibold text-emerald-300">✅ CUMPLE</p></div>
+    </section>
+
+    <section class="mt-10">
+      <h2 class="text-lg font-bold text-white">Cartera actual</h2>
+      <div class="mt-4 overflow-x-auto rounded-2xl border border-slate-800">
+        <table class="w-full min-w-[760px] text-sm">
+          <thead class="bg-slate-900/80 text-left text-xs uppercase tracking-wider text-slate-400">
+            <tr><th class="px-4 py-3">Activo</th><th class="px-4 py-3 text-right">Cant.</th>
+                <th class="px-4 py-3 text-right">Precio</th><th class="px-4 py-3">Fuente</th>
+                <th class="px-4 py-3 text-right">Valor</th><th class="px-4 py-3 text-right">Peso</th>
+                <th class="px-4 py-3 text-right">Objetivo</th><th class="px-4 py-3 text-right">Desv.</th>
+                <th class="px-4 py-3 text-right">Estado</th></tr>
+          </thead>
+          <tbody><tr class="border-t border-slate-800"><td class="px-4 py-3 font-semibold text-white">BTC</td><td class="px-4 py-3 text-right tabular-nums">0.7500</td><td class="px-4 py-3 text-right tabular-nums">$75,002.00</td><td class="px-4 py-3 text-xs text-emerald-300">real</td><td class="px-4 py-3 text-right tabular-nums">$56,251.50</td><td class="px-4 py-3 text-right tabular-nums">66.2%</td><td class="px-4 py-3 text-right tabular-nums text-slate-400">30.0%</td><td class="px-4 py-3 text-right tabular-nums">+36.2 pp</td><td class="px-4 py-3 text-right"><span class="inline-flex items-center rounded-full bg-rose-500/15 px-2 py-0.5 text-xs font-medium text-rose-300">Alerta</span></td></tr><tr class="border-t border-slate-800"><td class="px-4 py-3 font-semibold text-white">ETH</td><td class="px-4 py-3 text-right tabular-nums">6.0000</td><td class="px-4 py-3 text-right tabular-nums">$2,143.96</td><td class="px-4 py-3 text-xs text-emerald-300">real</td><td class="px-4 py-3 text-right tabular-nums">$12,863.76</td><td class="px-4 py-3 text-right tabular-nums">15.1%</td><td class="px-4 py-3 text-right tabular-nums text-slate-400">22.0%</td><td class="px-4 py-3 text-right tabular-nums">-6.9 pp</td><td class="px-4 py-3 text-right"><span class="inline-flex items-center rounded-full bg-rose-500/15 px-2 py-0.5 text-xs font-medium text-rose-300">Alerta</span></td></tr><tr class="border-t border-slate-800"><td class="px-4 py-3 font-semibold text-white">SOL</td><td class="px-4 py-3 text-right tabular-nums">45.0000</td><td class="px-4 py-3 text-right tabular-nums">$87.83</td><td class="px-4 py-3 text-xs text-emerald-300">real</td><td class="px-4 py-3 text-right tabular-nums">$3,952.35</td><td class="px-4 py-3 text-right tabular-nums">4.7%</td><td class="px-4 py-3 text-right tabular-nums text-slate-400">11.0%</td><td class="px-4 py-3 text-right tabular-nums">-6.3 pp</td><td class="px-4 py-3 text-right"><span class="inline-flex items-center rounded-full bg-rose-500/15 px-2 py-0.5 text-xs font-medium text-rose-300">Alerta</span></td></tr><tr class="border-t border-slate-800"><td class="px-4 py-3 font-semibold text-white">NVDA</td><td class="px-4 py-3 text-right tabular-nums">60.0000</td><td class="px-4 py-3 text-right tabular-nums">$186.64</td><td class="px-4 py-3 text-xs text-emerald-300">real</td><td class="px-4 py-3 text-right tabular-nums">$11,198.40</td><td class="px-4 py-3 text-right tabular-nums">13.2%</td><td class="px-4 py-3 text-right tabular-nums text-slate-400">13.0%</td><td class="px-4 py-3 text-right tabular-nums">+0.2 pp</td><td class="px-4 py-3 text-right"><span class="inline-flex items-center rounded-full bg-emerald-500/15 px-2 py-0.5 text-xs font-medium text-emerald-300">OK</span></td></tr><tr class="border-t border-slate-800"><td class="px-4 py-3 font-semibold text-white">VOO</td><td class="px-4 py-3 text-right tabular-nums">1.0000</td><td class="px-4 py-3 text-right tabular-nums">$675.99</td><td class="px-4 py-3 text-xs text-emerald-300">real</td><td class="px-4 py-3 text-right tabular-nums">$675.99</td><td class="px-4 py-3 text-right tabular-nums">0.8%</td><td class="px-4 py-3 text-right tabular-nums text-slate-400">24.0%</td><td class="px-4 py-3 text-right tabular-nums">-23.2 pp</td><td class="px-4 py-3 text-right"><span class="inline-flex items-center rounded-full bg-rose-500/15 px-2 py-0.5 text-xs font-medium text-rose-300">Alerta</span></td></tr></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="mt-10 grid gap-6 lg:grid-cols-2">
+      <div class="rounded-2xl border border-slate-800 bg-slate-900/60 p-6">
+        <h2 class="text-lg font-bold text-white">Alertas diarias</h2>
+        <ul class="mt-4 space-y-2 text-sm"><li class="text-slate-300">🔴 ALTA: BTC pesa 66.2% (objetivo 30.0%, desvío +36.2 pp)</li><li class="text-slate-300">⚠ MEDIA: ETH pesa 15.1% (objetivo 22.0%, desvío -6.9 pp)</li><li class="text-slate-300">🔴 ALTA: VOO pesa 0.8% (objetivo 24.0%, desvío -23.2 pp)</li><li class="text-slate-300">⚠ MEDIA: SOL pesa 4.7% (objetivo 11.0%, desvío -6.3 pp)</li><li class="text-slate-300">🔴 BTC supera el tope de 40%</li><li class="text-slate-300">🔴 Cartera concentrada: HHI 0.481 ≥ 0.25</li><li class="text-slate-500 text-sm">Desviación total frente a objetivos: 72.8 pp</li></ul>
+      </div>
+      <div class="rounded-2xl border border-slate-800 bg-slate-900/60 p-6">
+        <h2 class="text-lg font-bold text-white">Propuesta de rebalanceo</h2>
+        <div class="mt-4 overflow-x-auto">
+          <table class="w-full min-w-[480px] text-sm">
+            <thead class="text-left text-xs uppercase tracking-wider text-slate-400">
+              <tr><th class="py-2">Operación</th><th>Activo</th><th class="text-right">Cantidad</th>
+                  <th class="text-right">Sugerida</th><th class="text-right">USD</th></tr>
+            </thead>
+            <tbody><tr class="border-t border-slate-800"><td class="px-4 py-3 font-semibold text-rose-300">VENDER</td><td class="px-4 py-3 font-semibold text-white">BTC</td><td class="px-4 py-3 text-right tabular-nums">0.4102</td><td class="px-4 py-3 text-right tabular-nums text-slate-400">(sug. 0.41)</td><td class="px-4 py-3 text-right tabular-nums">$30,768.90</td></tr><tr class="border-t border-slate-800"><td class="px-4 py-3 font-semibold text-emerald-300">COMPRAR</td><td class="px-4 py-3 font-semibold text-white">ETH</td><td class="px-4 py-3 text-right tabular-nums">2.7162</td><td class="px-4 py-3 text-right tabular-nums text-slate-400">(sug. 2.716)</td><td class="px-4 py-3 text-right tabular-nums">$5,823.48</td></tr><tr class="border-t border-slate-800"><td class="px-4 py-3 font-semibold text-emerald-300">COMPRAR</td><td class="px-4 py-3 font-semibold text-white">VOO</td><td class="px-4 py-3 text-right tabular-nums">29.1574</td><td class="px-4 py-3 text-right tabular-nums text-slate-400">(sug. 29.157)</td><td class="px-4 py-3 text-right tabular-nums">$19,710.09</td></tr><tr class="border-t border-slate-800"><td class="px-4 py-3 font-semibold text-rose-300">VENDER</td><td class="px-4 py-3 font-semibold text-white">NVDA</td><td class="px-4 py-3 text-right tabular-nums">0.8355</td><td class="px-4 py-3 text-right tabular-nums text-slate-400">(sug. 0.836)</td><td class="px-4 py-3 text-right tabular-nums">$155.94</td></tr><tr class="border-t border-slate-800"><td class="px-4 py-3 font-semibold text-emerald-300">COMPRAR</td><td class="px-4 py-3 font-semibold text-white">SOL</td><td class="px-4 py-3 text-right tabular-nums">61.3830</td><td class="px-4 py-3 text-right tabular-nums text-slate-400">(sug. 61.38)</td><td class="px-4 py-3 text-right tabular-nums">$5,391.27</td></tr></tbody>
+          </table>
+        </div>
+        <p class="mt-4 text-xs text-slate-500">Total VENDER $30,924.84 · COMPRAR $30,924.84 · Balance $-0.00</p>
+      </div>
+    </section>
+
+    <section class="mt-10">
+      <h2 class="text-lg font-bold text-white">Centro de investigación</h2>
+      <div class="mt-4 grid gap-4 md:grid-cols-2"><div class="rounded-2xl border border-slate-800 bg-slate-900/60 p-5"><h3 class="text-sm font-semibold text-white">Herramientas generales</h3><p class="mt-1 text-xs text-slate-400">Investigación y seguimiento diario.</p><div class="mt-3 flex flex-wrap gap-2"><a href="https://www.jpmorgan.com/insights/global-research/weekly-market-recap" target="_blank" rel="noopener" class="inline-flex items-center gap-1 text-sm text-emerald-300 hover:text-emerald-200 hover:underline">Macro semanal (J.P. Morgan) →</a><a href="https://finviz.com/screener.ashx" target="_blank" rel="noopener" class="inline-flex items-center gap-1 text-sm text-emerald-300 hover:text-emerald-200 hover:underline">Screener Finviz →</a><a href="https://www.quiverquant.com" target="_blank" rel="noopener" class="inline-flex items-center gap-1 text-sm text-emerald-300 hover:text-emerald-200 hover:underline">Datos alternativos Quiver →</a><a href="https://www.portfoliovisualizer.com/backtest-portfolio" target="_blank" rel="noopener" class="inline-flex items-center gap-1 text-sm text-emerald-300 hover:text-emerald-200 hover:underline">Backtesting PortfolioVisualizer →</a><a href="https://etfdb.com/" target="_blank" rel="noopener" class="inline-flex items-center gap-1 text-sm text-emerald-300 hover:text-emerald-200 hover:underline">Comparador ETFs (ETFDB) →</a></div></div><div class="rounded-2xl border border-slate-800 bg-slate-900/60 p-5"><h3 class="text-sm font-semibold text-white">Concentración en BTC (66.2%)</h3><p class="mt-1 text-xs text-slate-400">Un solo activo domina el resultado de la cartera.</p><div class="mt-3 flex flex-wrap gap-2"><a href="https://www.tradingview.com/symbols/BTCUSD/" target="_blank" rel="noopener" class="inline-flex items-center gap-1 text-sm text-emerald-300 hover:text-emerald-200 hover:underline">TradingView · BTC/USD →</a><a href="https://www.coingecko.com/es/coins/bitcoin" target="_blank" rel="noopener" class="inline-flex items-center gap-1 text-sm text-emerald-300 hover:text-emerald-200 hover:underline">CoinGecko · Bitcoin →</a><a href="https://www.coindesk.com" target="_blank" rel="noopener" class="inline-flex items-center gap-1 text-sm text-emerald-300 hover:text-emerald-200 hover:underline">CoinDesk · Noticias →</a><a href="https://www.bogleheads.org/wiki/Diversification" target="_blank" rel="noopener" class="inline-flex items-center gap-1 text-sm text-emerald-300 hover:text-emerald-200 hover:underline">Bogleheads · Diversificación →</a></div></div><div class="rounded-2xl border border-slate-800 bg-slate-900/60 p-5"><h3 class="text-sm font-semibold text-white">Cartera concentrada (HHI 0.48)</h3><p class="mt-1 text-xs text-slate-400">Prueba pesos alternativos con backtesting histórico.</p><div class="mt-3 flex flex-wrap gap-2"><a href="https://www.portfoliovisualizer.com/backtest-portfolio" target="_blank" rel="noopener" class="inline-flex items-center gap-1 text-sm text-emerald-300 hover:text-emerald-200 hover:underline">PortfolioVisualizer · Backtest →</a><a href="https://www.bogleheads.org/wiki/Diversification" target="_blank" rel="noopener" class="inline-flex items-center gap-1 text-sm text-emerald-300 hover:text-emerald-200 hover:underline">Bogleheads · Wiki →</a></div></div><div class="rounded-2xl border border-slate-800 bg-slate-900/60 p-5"><h3 class="text-sm font-semibold text-white">Revisar desviaciones (BTC, ETH, VOO, SOL)</h3><p class="mt-1 text-xs text-slate-400">Estos activos se alejaron de su objetivo de rebalanceo.</p><div class="mt-3 flex flex-wrap gap-2"><a href="https://www.tradingview.com/symbols/BTCUSD/" target="_blank" rel="noopener" class="inline-flex items-center gap-1 text-sm text-emerald-300 hover:text-emerald-200 hover:underline">TradingView · BTC/USD →</a><a href="https://www.coingecko.com/es/coins/bitcoin" target="_blank" rel="noopener" class="inline-flex items-center gap-1 text-sm text-emerald-300 hover:text-emerald-200 hover:underline">CoinGecko · Bitcoin →</a><a href="https://www.coindesk.com" target="_blank" rel="noopener" class="inline-flex items-center gap-1 text-sm text-emerald-300 hover:text-emerald-200 hover:underline">CoinDesk · Noticias →</a><a href="https://www.tradingview.com/symbols/ETHUSD/" target="_blank" rel="noopener" class="inline-flex items-center gap-1 text-sm text-emerald-300 hover:text-emerald-200 hover:underline">TradingView · ETH/USD →</a><a href="https://www.coingecko.com/es/coins/ethereum" target="_blank" rel="noopener" class="inline-flex items-center gap-1 text-sm text-emerald-300 hover:text-emerald-200 hover:underline">CoinGecko · Ethereum →</a><a href="https://www.tradingview.com/symbols/AMEX-VOO/" target="_blank" rel="noopener" class="inline-flex items-center gap-1 text-sm text-emerald-300 hover:text-emerald-200 hover:underline">TradingView · VOO →</a><a href="https://finviz.com/quote.ashx?t=VOO" target="_blank" rel="noopener" class="inline-flex items-center gap-1 text-sm text-emerald-300 hover:text-emerald-200 hover:underline">Finviz · VOO →</a><a href="https://etfdb.com/etf/VOO/" target="_blank" rel="noopener" class="inline-flex items-center gap-1 text-sm text-emerald-300 hover:text-emerald-200 hover:underline">ETFDB · VOO →</a><a href="https://www.tradingview.com/symbols/SOLUSD/" target="_blank" rel="noopener" class="inline-flex items-center gap-1 text-sm text-emerald-300 hover:text-emerald-200 hover:underline">TradingView · SOL/USD →</a><a href="https://www.coingecko.com/es/coins/solana" target="_blank" rel="noopener" class="inline-flex items-center gap-1 text-sm text-emerald-300 hover:text-emerald-200 hover:underline">CoinGecko · Solana →</a></div></div></div>
+    </section>
+
+    <footer class="mt-12 border-t border-slate-800 pt-6 text-xs text-slate-500">
+      ZION Risk Guardian · Dashboard generado localmente · Ninguna orden se ejecuta automáticamente.
+    </footer>
+  </main>
+</body>
+</html>
