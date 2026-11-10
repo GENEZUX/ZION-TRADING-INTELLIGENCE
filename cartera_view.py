@@ -68,6 +68,79 @@ df["pnl"] = df["valor"] - df["coste"]
 df["pnl_pct"] = np.where(df["coste"] > 0, df["pnl"] / df["coste"] * 100, 0.0)
 df["var_demo"] = df["symbol"].map(VAR_DEMO).fillna(0.0)
 
+# ==============================================================
+# MODELO DE COSTOS v1.2 — INTEGRADO ANTES DEL RESUMEN
+# Cuentas reales declaradas: crypto -> Kraken | equities -> IBKR
+# ==============================================================
+from dataclasses import dataclass
+
+@dataclass(frozen=True)
+class VenueCost:
+    nombre: str
+    comision_pct: float          # % por lado (taker)
+    comision_fija: float         # USD por orden
+    taf_por_accion: float        # solo ventas
+    sec_por_dolar: float         # solo ventas
+    spread_bps: float            # medio spread (por lado)
+    slippage_bps: float          # impacto (por lado)
+
+ALPACA_ETF    = VenueCost("Alpaca_ETF", 0.0, 0.0, 0.000166, 0.0000278, 1.0, 3.0)
+ALPACA_ACCION = VenueCost("Alpaca_MidCap", 0.0, 0.0, 0.000166, 0.0000278, 8.0, 15.0)
+LIQUID_ACCION = VenueCost("Alpaca_Liquid", 0.0, 0.0, 0.000166, 0.0000278, 2.0, 3.0)
+IBKR_LITE     = VenueCost("IBKR_Lite", 0.0, 0.0, 0.000166, 0.0000278, 2.0, 3.0)
+KRAKEN_TAKER  = VenueCost("Kraken_Taker", 0.0080, 0.0, 0.0, 0.0, 2.0, 5.0)
+KRAKEN_ALT    = VenueCost("Kraken_Alt", 0.0080, 0.0, 0.0, 0.0, 20.0, 40.0)
+
+def venue_para(symbol):
+    s = symbol.upper()
+    if s in CASH_SYMBOLS:
+        return None
+    if s in {"BTC","ETH","SOL","BNB","XRP","ADA","DOGE","LTC","AVAX","LINK","DOT","ATOM","UNI","SUI","APT","ARB","OP","PEPE","SHIB","NEAR","INJ"}:
+        return KRAKEN_TAKER          # cuenta real: Kraken (majors)
+    if s in {"VOO","QQQ","SPY","IVV","VTI"}:
+        return IBKR_LITE             # cuenta real: IBKR Lite
+    if s in {"NVDA","AAPL","MSFT","AMZN","GOOGL","META","TSLA","AMD"}:
+        return IBKR_LITE
+    return ALPACA_ACCION             # fallback conservador
+
+def costo_rt(notional, qty, venue):
+    if venue is None or notional <= 0:
+        return {"total_usd": 0.0, "pct_rt": 0.0}
+    comision = notional * venue.comision_pct * 2 + venue.comision_fija * 2
+    taf = min(qty * venue.taf_por_accion, 9.79)
+    sec = notional * venue.sec_por_dolar
+    spread = notional * (venue.spread_bps * 2) / 1e4
+    slippage = notional * (venue.slippage_bps * 2) / 1e4
+    total = comision + taf + sec + spread + slippage
+    return {"total_usd": total, "pct_rt": total / notional * 100}
+
+df["notional_mkt"] = df["quantity"] * df["precio_actual"]
+df["venue_modelo"] = df["symbol"].map(lambda s: venue_para(s).nombre if venue_para(s) else "efectivo")
+costos = [costo_rt(r.notional_mkt, r.quantity, venue_para(r.symbol)) for r in df.itertuples()]
+df["costo_rt_usd"] = [c["total_usd"] for c in costos]
+df["costo_rt_pct"] = [c["pct_rt"] for c in costos]
+df["pnl_neto"] = df["pnl"] - df["costo_rt_usd"]
+
+# Baseline Alpaca solo informativo
+def baseline_alpaca(symbol):
+    s = symbol.upper()
+    if s in CASH_SYMBOLS:
+        return None
+    return ALPACA_ETF if s in {"VOO","QQQ","SPY","IVV","VTI"} else LIQUID_ACCION
+costos_base = [costo_rt(r.notional_mkt, r.quantity, baseline_alpaca(r.symbol)) for r in df.itertuples()]
+df["baseline_rt_pct"] = [c["pct_rt"] for c in costos_base]
+df["exceso_vs_alpaca_pct"] = df["costo_rt_pct"] - df["baseline_rt_pct"]
+
+print("\n" + "="*60)
+print(" MODELO DE COSTOS v1.2 — Kraken/IBKR (declarado)")
+print("="*60)
+print(df[["symbol","notional_mkt","venue_modelo","costo_rt_pct","baseline_rt_pct","exceso_vs_alpaca_pct"]].round(3).to_string(index=False))
+print("\n⚠ Símbolos con exceso > 0.75% vs baseline Alpaca:")
+alertas = df[df["exceso_vs_alpaca_pct"] > 0.75]
+print(alertas[["symbol","costo_rt_pct","baseline_rt_pct","exceso_vs_alpaca_pct"]].to_string(index=False) if len(alertas) else "  Ninguna")
+# ==============================================================
+
+
 print("=" * 62)
 print(" ZION RISK GUARDIAN V1.1 — MOTOR DE RIESGO")
 print(" Modo: SOLO LECTURA · Datos: simulación ZProMax")
@@ -91,7 +164,7 @@ print("=" * 62)
 print(f"  Capital total simulado : ${total:,.2f}")
 print(f"  Efectivo              : ${cash:,.2f}  ({cash/total*100:.1f}%)" if total else "  Efectivo: $0.00")
 print(f"  Invertido             : ${invertido:,.2f}  ({invertido/total*100:.1f}%)" if total else "")
-pnl_total = float(df.loc[~df["es_efectivo"], "pnl"].sum())
+pnl_total = float(df.loc[~df["es_efectivo"], "pnl_neto"].sum())
 coste_total = float(df.loc[~df["es_efectivo"], "coste"].sum())
 print(f"  P&L latente           : ${pnl_total:,.2f}  ({pnl_total/coste_total*100:+.2f}% sobre coste)" if coste_total else "")
 
@@ -130,5 +203,6 @@ print("  Motor sobre datos SIMULADOS (demo ZProMax).")
 print("  No ejecuta órdenes, no conecta cuentas reales.")
 print("  Ningún archivo modificado. Revisión completa.")
 print("=" * 62)
+
 
 
