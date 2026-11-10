@@ -54,3 +54,5 @@ instrucciones_BPPR.txt
 *.backup_*
 farside_debug.html
 .env
+data/last_funding_run.*
+data/alertas_pendientes.json
