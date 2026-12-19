@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ZION Market Widgets</title>
+<style>
+body {
+  background:#080d18;
+  color:#f5f5f5;
+  font-family:Arial,sans-serif;
+  padding:24px;
+}
+h1 {color:#d7ad55}
+.grid {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(340px,1fr));
+  gap:20px;
+}
+.panel {
+  background:#101a2c;
+  border:1px solid #bd9447;
+  border-radius:14px;
+  padding:18px;
+  overflow:auto;
+}
+small {color:#a9b4c8}
+a {color:#80bfff}
+</style>
+</head>
+<body>
+<h1>ZION — Market Intelligence</h1>
+<p>Widgets externos MQL5 · Solo visualización</p>
+<div class="grid">
+
+<section class="panel">
+<h2>EURUSD · D1</h2>
+<div id="eurChart"></div>
+<small>Fuente externa MQL5. Datos no validados
+para ejecución automática.</small>
+</section>
+
+<section class="panel">
+<h2>XAUUSD · H1</h2>
+<div id="goldChart"></div>
+<small>Fuente externa MQL5. Datos no validados
+para ejecución automática.</small>
+</section>
+</div>
+<script async data-type="quotes-widget" src="https://c.mql5.com/js/widgets/quotes/widget.js?v=3">{"type":"chart","filter":"EURUSD","period":"D1","width":340,"height":200,"id":"eurChart","fw":"html"}</script>
+<script async data-type="quotes-widget" src="https://c.mql5.com/js/widgets/quotes/widget.js?v=3">{"type":"chart","filter":"XAUUSD","period":"H1","width":340,"height":200,"id":"goldChart","fw":"html"}</script>
+</body></html>

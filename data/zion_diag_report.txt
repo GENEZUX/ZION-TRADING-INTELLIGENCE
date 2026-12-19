@@ -1,0 +1,152 @@
+ZION DIAG READ-ONLY 2026-11-06T16:04:05+00:00
+[1] API file exists: True
+[1] API candidates:
+   1: from fastapi import FastAPI
+   2: from fastapi.middleware.cors import CORSMiddleware
+   3: import sqlite3
+   4: from pathlib import Path
+   6: from src.api.routers import cartera, mercado, riesgo, analisis
+   8: app = FastAPI(title="ZION Trading Intelligence API")
+   45: @app.get("/api/metricas")
+[2] Funding freshness
+   log_keys: corrida_ts_utc,snapshot_file,snapshot_ts_utc
+   corrida_ts_utc: 2026-11-06 15:13:32 UTC
+   snapshot_ts_utc: 2026-11-06 (fecha del archivo)
+   latest_snapshot_file: perp_snapshot_2026-11-06.json
+   captured_at_utc: 2026-11-06T15:13:16Z
+   real_age_hours: 0.847
+[3] Correlation probe
+   btc_instruments: [('BTC/USD',), ('BTC/USDT',)]
+   paired_exact_timestamp_rows: 0
+   duplicate_source_time_samples: []
+   quality_status_counts: [('kraken', 'ok', 973), ('kraken_public', 'ok', 1678), ('synthetic', 'ok', 10)]
+   return_pairs: 0
+[4] Panel HTML
+   exists: True
+   size_bytes: 4641
+   bracket_G_count: 0
+[5] generar_web.py snippets
+   line_count: 283
+   --- lines 25-70 ---
+   25:         except Exception:
+   26:             # Si la tabla no existe en esta DB, probamos la siguiente
+   27:             continue
+   28:     print("[WARN] ultima_ingesta_etf: no se encontr? etf_flows en ninguna DB")
+   29:     return None
+   30: 
+   31: 
+   32: def ultima_corrida_funding():
+   33:     """Devuelve (corrida_ts_utc, snapshot_ts_utc) desde el JSON de log."""
+   34:     try:
+   35:         import json as _json
+   36:         log_path = Path("data/last_funding_run.json")
+   37:         if not log_path.exists():
+   38:             return (None, None)
+   39:         data = _json.loads(log_path.read_text(encoding="utf-8"))
+   40:         return (data.get("corrida_ts_utc"), data.get("snapshot_ts_utc"))
+   41:     except Exception as e:
+   42:         print(f"[WARN] ultima_corrida_funding: {e}")
+   43:         return (None, None)
+   44:     except Exception as e:
+   45:         print(f"[WARN] ultima_corrida_funding: {e}")
+   46:         return None
+   47: 
+   48: 
+   49: def edad_snapshot_horas(snapshot_ts):
+   50:     """Devuelve la edad del snapshot en horas, o None si no se puede calcular."""
+   51:     if not snapshot_ts:
+   52:         return None
+   53:     from datetime import datetime as _dt
+   54:     txt = str(snapshot_ts).split(" ")[0].strip()
+   55:     for fmt in ("%Y-%m-%d", "%Y-%m-%dT%H:%M:%S", "%Y-%m-%dT%H:%M:%SZ"):
+   56:         try:
+   57:             snap_dt = _dt.strptime(txt, fmt)
+   58:             ahora = _dt.utcnow()
+   59:             return (ahora - snap_dt).total_seconds() / 3600.0
+   60:         except ValueError:
+   61:             continue
+   62:     return None
+   63: 
+   64: 
+   65: def calcular_riesgo():
+   66:     conn = sqlite3.connect(f"file:{DB_PATH}?mode=ro", uri=True)
+   67:     try:
+   68:         grupos = conn.execute("SELECT DISTINCT instrument_id, source_id FROM normalized_records WHERE quality_status = 'ok'").fetchall()
+   69:         precios_historicos = {}
+   70:         for inst, source in grupos:
+   --- lines 180-215 ---
+   180:     runs = conn.execute("SELECT COUNT(*) FROM runs").fetchone()[0]
+   181:     cuarentena = conn.execute("SELECT COUNT(*) FROM quarantine").fetchone()[0]
+   182:     conn.close()
+   183: 
+   184:     senales_funding, captured_funding = cargar_senales_funding()
+   185: 
+   186:     fecha = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+   187:     ultima_etf = ultima_ingesta_etf()
+   188:     _fund_corrida, _fund_snapshot = ultima_corrida_funding()
+   189:     # Etiquetamos UTC expl?citamente
+   190:     ultima_fund = f"{_fund_corrida} (snapshot: {_fund_snapshot or 'N/A'})" if _fund_corrida else None
+   191:     ultima_etf_utc = f"{ultima_etf} UTC" if ultima_etf else "N/A"
+   192:     _edad_h = edad_snapshot_horas(_fund_snapshot)
+   193:     if _edad_h is None:
+   194:         _banner_frescura = ""
+   195:     elif _edad_h > 24:
+   196:         _banner_frescura = (
+   197:             '<div style="background:#8b0000;color:#fff;padding:12px 16px;'
+   198:             'border-radius:6px;margin:12px 0;font-weight:bold;">'
+   199:             'ALERTA: SNAPSHOT DE FUNDING OBSOLETO: tiene {:.1f} horas '
+   200:             '(mas de 24h). Las senales de squeeze/euforia/arbitraje '
+   201:             'pueden no ser ejecutables hoy.</div>'
+   202:         ).format(_edad_h)
+   203:     else:
+   204:         _banner_frescura = (
+   205:             '<div style="background:#1e4d1e;color:#d4ffd4;padding:8px 12px;'
+   206:             'border-radius:6px;margin:12px 0;font-size:0.9em;">'
+   207:             'Snapshot de funding fresco: {:.1f}h de antiguedad.</div>'
+   208:         ).format(_edad_h)
+   209: 
+   210:     
+   211:     html = f"""<!DOCTYPE html>
+   212: <html lang="es">
+   213: <head>
+   214:     <meta charset="UTF-8">
+   215:     <title>ZION Trading Intelligence - Web</title>
+   --- correlation keywords ---
+   32: def ultima_corrida_funding():
+   33:     """Devuelve (corrida_ts_utc, snapshot_ts_utc) desde el JSON de log."""
+   40:         return (data.get("corrida_ts_utc"), data.get("snapshot_ts_utc"))
+   42:         print(f"[WARN] ultima_corrida_funding: {e}")
+   45:         print(f"[WARN] ultima_corrida_funding: {e}")
+   76:         retornos_por_activo = {}
+   83:             retornos = [(precios[i] - precios[i-1]) / precios[i-1] for i in range(1, len(precios)) if precios[i-1] != 0]
+   84:             if not retornos: continue
+   85:             retornos_por_activo[key] = retornos
+   86:             media = sum(retornos) / len(retornos)
+   87:             varianza = sum((r - media) ** 2 for r in retornos) / len(retornos)
+   92:         correlaciones = {}
+   93:         # ?? FIX: excluir 'synthetic' de correlaciones SIEMPRE
+   94:         activos = [a for a in retornos_por_activo.keys() if "synthetic" not in a]
+   98:                 r_a, r_b = retornos_por_activo[a], retornos_por_activo[b]
+   102:                 cov = sum((r_a[k] - media_a) * (r_b[k] - media_b) for k in range(min_len)) / min_len
+   106:                     correlaciones[f"{a} vs {b}"] = round(cov / (std_a * std_b), 4)
+   107:         return metricas, correlaciones
+   147:         flags = "".join(f' <span class="flag">{f}</span>' for f in s["flags"])
+   177:     metricas, correlaciones = calcular_riesgo()
+   188:     _fund_corrida, _fund_snapshot = ultima_corrida_funding()
+   190:     ultima_fund = f"{_fund_corrida} (snapshot: {_fund_snapshot or 'N/A'})" if _fund_corrida else None
+   243:           ?ltima corrida funding: <b>{ultima_fund or 'N/A'}</b>
+   262:         <h2>Matriz de Correlaci?n</h2>
+   264:             <thead><tr><th>Par</th><th>Correlaci?n</th></tr></thead>
+   267:     for par, corr in sorted(correlaciones.items()):
+   268:         color = "red" if abs(corr) > 0.7 else "green"
+   269:         html += f"<tr><td>{par}</td><td class='{color}'>{corr}</td></tr>"
+   keyword_hits_shown: 28
+[6] Local API probe
+   connect_ex_8002: 0
+   api_status: 200
+   api_body: {"ok": true, "velas": 2893, "runs": 214, "cuarentena": 4, "etf_filas": 7795, "funding_filas": 15, "fuente": "data/zion.db (local, read-only)"}
+[NEXT] Open a NEW Git Bash window and run:
+cd /g/SAION/ZION-TRADING-INTELLIGENCE
+python -m uvicorn src.api.main:app --host 127.0.0.1 --port 8002
+If import fails, try:
+PYTHONPATH=. python -m uvicorn src.api.main:app --host 127.0.0.1 --port 8002

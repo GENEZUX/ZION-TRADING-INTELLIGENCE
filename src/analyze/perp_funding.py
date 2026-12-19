@@ -185,7 +185,7 @@ def load_snapshot(path: str | Path) -> list[Perp]:
             funding_apr=float(item["funding_apr"]),
             open_interest_usd=float(item.get("open_interest_usd", 0.0)),
             volume_24h_usd=float(item.get("volume_24h_usd", 0.0)),
-            max_leverage=int(item.get("max_leverage", 1)),
+            max_leverage=int(item.get("max_leverage") or 1),  # None tolerado (fetcher Binance no lo rellena)
             captured_at_utc=captured,
         ))
     return perps
@@ -391,8 +391,18 @@ def find_speculative_rotation(valid: list[Perp]) -> list[Signal]:
 
 def persist(conn: sqlite3.Connection, signals: list[Signal], rejects: list[Reject]) -> None:
     now = utc_now()
+
+    # LIMPIEZA: dejar solo las senales del snapshot actual.
+    # Capturamos el captured_at_utc del primer signal (todos comparten el del snapshot).
+    if signals:
+        snapshot_ts = signals[0].captured_at_utc
+        conn.execute(
+            "DELETE FROM funding_signals WHERE captured_at_utc != ?",
+            (snapshot_ts,),
+        )
+
     conn.executemany(
-        """INSERT INTO funding_signals
+        """INSERT OR IGNORE INTO funding_signals
            (kind, base_asset, venue_long, venue_short, edge_apr, score,
             rationale, risk_flags_json, captured_at_utc)
            VALUES (?,?,?,?,?,?,?,?,?)""",
@@ -402,9 +412,12 @@ def persist(conn: sqlite3.Connection, signals: list[Signal], rejects: list[Rejec
     )
     conn.executemany(
         """INSERT INTO funding_rejects
-           (base_asset, uid, reason, detail, captured_at_utc)
-           VALUES (?,?,?,?,?)""",
-        [(r.base_asset, r.uid, r.reason, r.detail, now) for r in rejects],
+           (base_asset, uid, reason, detail, first_seen_utc, last_seen_utc)
+           VALUES (?,?,?,?,?,?)
+           ON CONFLICT(base_asset, uid, reason) DO UPDATE SET
+               detail = excluded.detail,
+               last_seen_utc = excluded.last_seen_utc""",
+        [(r.base_asset, r.uid, r.reason, r.detail, now, now) for r in rejects],
     )
     conn.commit()
 
