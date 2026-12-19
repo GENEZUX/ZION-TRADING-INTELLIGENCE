@@ -144,7 +144,7 @@ def fetch_perps(min_vol_usd: float = DEFAULT_MIN_VOL) -> dict:
     #    Notional = OI_contratos * mark_price (asumiendo 1 contrato = 1 unidad base)
     #    Binance: contract size varía por símbolo. Para USDT-M, quantity * price = USD.
     #    Pero /fapi/v1/openInterest no tiene rate limit agresivo; 30-50 requests está bien.
-    print(f"  Rellenando open_interest_usd ({len(perps)} requests, 8 workers)...")
+    print(f"  Rellenando open_interest_usd ({len(perps)} requests, 3 workers)...")
 
     def _fetch_oi(item):
         p, sym_full = item
@@ -157,10 +157,14 @@ def fetch_perps(min_vol_usd: float = DEFAULT_MIN_VOL) -> dict:
             return (sym_full, str(e))
 
     con = [(p, p["symbol"] + "USDT") for p in perps]
-    with ThreadPoolExecutor(max_workers=8) as ex:
+    with ThreadPoolExecutor(max_workers=3) as ex:
         futures = {ex.submit(_fetch_oi, item): item for item in con}
+        _done = 0
         for fut in as_completed(futures):
             sym_full, err = fut.result()
+            _done += 1
+            if _done % 10 == 0:
+                print(f"    Progreso OI: {_done}/{len(futures)}", flush=True)
             if err:
                 print(f"    WARN OI {sym_full}: {err}", file=sys.stderr)
 
