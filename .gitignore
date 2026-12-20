@@ -56,3 +56,33 @@ farside_debug.html
 .env
 data/last_funding_run.*
 data/alertas_pendientes.json
+
+# --- ZION audit housekeeping (2026-12-20) ---
+# Datos históricos (regenerables)
+data/perp_snapshot_*.json
+data/revision_funding_*.json
+data/capital_test/
+data/market_recovery/
+
+# Backups y reportes
+backups/
+reportes/
+
+# Panel HTML (regenerado por generar_web.py)
+web_publica/index.html
+
+# Archivo raro
+26.3
+# --- ZION audit housekeeping (2026-12-20) ---
+# Datos históricos (regenerables)
+data/revision_funding_*.json
+data/capital_test/
+data/market_recovery/
+
+# Backups y reportes
+backups/
+reportes/
+
+# Panel HTML (regenerado por generar_web.py)
+
+# Archivo raro
