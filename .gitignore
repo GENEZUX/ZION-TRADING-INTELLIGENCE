@@ -86,3 +86,4 @@ reportes/
 # Panel HTML (regenerado por generar_web.py)
 
 # Archivo raro
+data/last_etl_status.json
